@@ -155,10 +155,10 @@ final class Modell {
         }
         return demo
         #endif
-        let g = Dictionary(liste.filter(istStripeGebuehr).map { (String($0.externalId.dropLast(4)), $0) }, uniquingKeysWith: { a, _ in a })
+        let g = Dictionary(liste.filter(istStripeGebuehr).map { ("\($0.accountId)|\($0.externalId.dropLast(4))", $0) }, uniquingKeysWith: { a, _ in a })
         guard !g.isEmpty else { return [:] }
         var paare: [Int64: Booking] = [:]
-        for b in liste { if let f = g[b.externalId] { paare[b.id] = f } }
+        for b in liste { if let f = g["\(b.accountId)|\(b.externalId)"] { paare[b.id] = f } }
         return paare
     }
     private func stripeZusammenlegen() {
@@ -412,7 +412,6 @@ final class Modell {
             Plattform.temporaereAufraeumen()
             neuLaden()
             // Was schon geholt, aber noch nicht abgelegt ist (etwa nach neu gesetztem Ablageort).
-            archivZuordnen()
             auszuegeAblegen()
             #if DEMO
             let ohneNummer = false
@@ -518,8 +517,12 @@ final class Modell {
         let ids = waisen.filter { gelesen.contains(String($0.externalId.dropLast(4))) }.map(\.id)
         guard !ids.isEmpty else { return 0 }
         do { try tresor.setCheckedForIds(ids: ids, checked: true) } catch { return 0 }
+        lokalGeaendert = true
+        abgleich?.anstossen()
         let weg = Set(ids)
-        buchungen.removeAll { weg.contains($0.id) }
+        rohMerken(weg, true)
+        if nurUngelesene || alleUngelesenen { buchungen.removeAll { weg.contains($0.id) } }
+        else { for i in buchungen.indices where weg.contains(buchungen[i].id) { buchungen[i].checked = true } }
         return ids.count
     }
 
@@ -575,12 +578,19 @@ final class Modell {
         let noetig = ids.filter { id in buchungen.first { $0.id == id }.map { $0.checked != wert } ?? true }
         guard !noetig.isEmpty else { return }
         // Die ausgeblendete Gebühr wird mit ihrer Zahlung gelesen oder ungelesen.
-        do { try tresor.setCheckedForIds(ids: noetig + noetig.compactMap { stripeGebuehr[$0]?.id } + noetig.compactMap { paypalEinzugVon[$0] }, checked: wert) } catch { fehler = beschreibung(error); return }
+        let alle = noetig + noetig.compactMap { stripeGebuehr[$0]?.id } + noetig.compactMap { paypalEinzugVon[$0] }
+        do { try tresor.setCheckedForIds(ids: alle, checked: wert) } catch { fehler = beschreibung(error); return }
+        rohMerken(Set(alle), wert)
         lokalGeaendert = true
         abgleich?.anstossen()
         if listeNeu { buchungenLaden() }
         else { for i in buchungen.indices where noetig.contains(buchungen[i].id) { buchungen[i].checked = wert } }
         ungelesenZaehlen()
+    }
+
+    /// Führt die Lesemarke in den geladenen Rohdaten nach, aus denen das Nachladen die Liste neu aufbaut.
+    private func rohMerken(_ ids: Set<Int64>, _ wert: Bool) {
+        for i in roh.indices where ids.contains(roh[i].id) { roh[i].checked = wert }
     }
 
     /// `nil` = alle Konten.
@@ -630,7 +640,8 @@ final class Modell {
         // Seite für Seite: Der Kern liefert höchstens 1000 auf einmal.
         var liste: [Booking] = anhaengen ? roh : []
         var salden: [Int64: Int64] = anhaengen ? rohSalden : [:]
-        f.offset = UInt32(liste.count)
+        // Zeigt die Liste nur Ungelesene, zählen inzwischen gelesene Zeilen beim Kern nicht mehr mit.
+        f.offset = UInt32(nurUngelesene || alle ? liste.count { !$0.checked } : liste.count)
         var mehr = false
         func holen(_ n: Int) -> [Booking]? {
             f.limit = UInt32(n)
@@ -999,7 +1010,7 @@ final class Modell {
     }
 
     func comdirectSchluesselSetzen(id: String, secret: String) {
-        guard let tresor else { return }
+        guard !demoGesperrt(), let tresor else { return }
         do {
             try tresor.setSetting(key: "comdirect.client_id", value: id.trimmingCharacters(in: .whitespacesAndNewlines))
             try tresor.setSetting(key: "comdirect.client_secret", value: secret.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -1042,10 +1053,12 @@ final class Modell {
     /// Consorsbank-Archiv: Der Dateiname der Bank nennt das Konto („KONTOAUSZUG_TAGESGELDKONTO_<Nummer>_dat…“).
     /// Dokumente ohne Konto oder bei einem anderen Konto als dem genannten kommen zu diesem. Wertpapierbelege
     /// ohne passende Nummer bleiben, wo der Kern sie hingelegt hat.
-    func archivZuordnen() {
-        guard let tresor else { return }
+    /// Gibt die Dokumente zurück, deren Zuordnung scheiterte: Sie werden nicht abgelegt.
+    private func archivZuordnen() -> Set<Int64> {
+        guard let tresor else { return [] }
         let f = DocumentFilter(accountId: nil, docType: nil, search: nil, unlinkedOnly: false, connectionId: nil)
-        guard let docs = try? tresor.listAllDocuments(filter: f) else { return }
+        guard let docs = try? tresor.listAllDocuments(filter: f) else { return [] }
+        var gescheitert: Set<Int64> = []
         let ziffern = { (s: String) in String(s.filter(\.isNumber).drop { $0 == "0" }) }
         var neu = 0
         for d in docs where d.sourceUrl.hasPrefix("consorsbank:archive:") {
@@ -1063,9 +1076,10 @@ final class Modell {
                 return ziffern(k.accountNumber) == nummer || ziffern(String(k.iban.suffix(10))) == nummer
             }
             guard treffer.count == 1, let ziel = treffer.first, d.accountId != ziel.id else { continue }
-            if (try? tresor.setDocumentAccount(docId: d.id, accountId: ziel.id)) != nil { neu += 1 }
+            if (try? tresor.setDocumentAccount(docId: d.id, accountId: ziel.id)) != nil { neu += 1 } else { gescheitert.insert(d.id) }
         }
         if neu > 0 { auszugStand += 1 }
+        return gescheitert
     }
 
     /// Auszüge eines Kontos in Jahresordner unter dem Ablageort legen.
@@ -1092,7 +1106,10 @@ final class Modell {
     @discardableResult
     func auszuegeAblegen() -> Int {
         guard let tresor else { return 0 }
+        // Erst die Consorsbank-Dokumente ihrem Konto zuordnen: sonst landet ein Auszug im Ordner des falschen Kontos.
+        let unsicher = archivZuordnen()
         var neu = 0
+        var unlesbar = 0
         for k in alleKonten {
             guard let ordner = auszugOrdner(k.id) else { continue }
             let schluessel = "auszug.abgelegt.\(k.id)"
@@ -1100,10 +1117,15 @@ final class Modell {
             // Wohin die gemerkten Auszüge abgelegt wurden; ohne Vermerk (ältere Fassung) der jetzige Ort.
             let ort = ordner.path
             let ortSchluessel = "auszug.abgelegtIn.\(k.id)"
-            if let bisher = UserDefaults.standard.string(forKey: ortSchluessel), bisher != ort { fertig = [] }
+            if let bisher = UserDefaults.standard.string(forKey: ortSchluessel), bisher != ort {
+                // Die alte Liste sofort leeren: Bricht die Ablage ab, gelten sonst die Auszüge des alten Orts als abgelegt.
+                fertig = []
+                UserDefaults.standard.removeObject(forKey: schluessel)
+            }
             UserDefaults.standard.set(ort, forKey: ortSchluessel)
-            for d in auszuege(k.id) where !fertig.contains(d.id) && d.linkUrl.isEmpty {
-                guard let daten = try? tresor.getDocumentBytes(docId: d.id), !daten.isEmpty else { continue }
+            for d in auszuege(k.id) where !fertig.contains(d.id) && !unsicher.contains(d.id) && d.linkUrl.isEmpty {
+                guard let daten = try? tresor.getDocumentBytes(docId: d.id) else { unlesbar += 1; continue }
+                guard !daten.isEmpty else { continue }
                 let datum = Self.auszugDatum(d)
                 // Mit Jahresordnern: „<Ablageort>/2026/…“, der Jahresordner entsteht bei Bedarf. Fehlt der
                 // Ablageort selbst (verschoben oder umbenannt), wird er nicht neu angelegt.
@@ -1129,6 +1151,9 @@ final class Modell {
                 }
             }
             UserDefaults.standard.set(Array(fertig), forKey: schluessel)
+        }
+        if unlesbar > 0, fehler == nil {
+            fehler = unlesbar == 1 ? "Ein Auszug ließ sich nicht lesen und wurde nicht abgelegt." : "\(unlesbar) Auszüge ließen sich nicht lesen und wurden nicht abgelegt."
         }
         if neu > 0 { auszugStand += 1 }
         return neu
@@ -1168,14 +1193,14 @@ final class Modell {
     /// Ob unter dem Namen (oder einer seiner Nummern „… 2.pdf“) schon eine Datei mit genau diesem Inhalt liegt.
     static func liegtSchon(_ daten: Data, _ ordner: URL, _ name: String) -> Bool {
         let basis = (name as NSString).deletingPathExtension
-        var url = ordner.appendingPathComponent(name)
-        var n = 2
-        while FileManager.default.fileExists(atPath: url.path) {
-            if (try? Data(contentsOf: url)) == daten { return true }
-            url = ordner.appendingPathComponent("\(basis) \(n).pdf")
-            n += 1
+        let dateien = (try? FileManager.default.contentsOfDirectory(at: ordner, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        return dateien.contains { url in
+            let n = url.deletingPathExtension().lastPathComponent
+            guard url.pathExtension.lowercased() == "pdf",
+                  n == basis || (n.hasPrefix(basis + " ") && Int(n.dropFirst(basis.count + 1)) != nil),
+                  (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) == daten.count else { return false }
+            return (try? Data(contentsOf: url)) == daten
         }
-        return false
     }
 
     static func freierName(_ ordner: URL, _ name: String) -> URL {
@@ -1222,9 +1247,8 @@ final class Modell {
             try tresor.setLoanRatePeriods(accountId: konto, periods: zinsen)
             return nil
         } catch {
-            try? tresor.updateManualLoan(accountId: konto, setup: alt)
-            try? tresor.setLoanRatePeriods(accountId: konto, periods: altZinsen)
-            return "Nicht gesichert: \(beschreibung(error)) Es gilt weiter der vorherige Stand."
+            return nichtGesichert(error, [{ try tresor.updateManualLoan(accountId: konto, setup: alt) },
+                                          { try tresor.setLoanRatePeriods(accountId: konto, periods: altZinsen) }])
         }
     }
 
@@ -1294,13 +1318,20 @@ final class Modell {
             try tresor.setLoanRatePeriods(accountId: konto, periods: zinsen)
             return nil
         } catch {
-            try? tresor.setAccountInitialBalance(accountId: konto, cents: k.initialBalanceCents)
-            try? tresor.setLoanConditions(accountId: konto, conditions: altC)
-            try? tresor.setLoanMatchExpr(accountId: konto, matchExpr: altSuche)
-            try? tresor.setLoanExtraPayments(accountId: konto, extras: altSonder)
-            try? tresor.setLoanRatePeriods(accountId: konto, periods: altZinsen)
-            return "Nicht gesichert: \(beschreibung(error)) Es gilt weiter der vorherige Stand."
+            return nichtGesichert(error, [{ try tresor.setAccountInitialBalance(accountId: konto, cents: k.initialBalanceCents) },
+                                          { try tresor.setLoanConditions(accountId: konto, conditions: altC) },
+                                          { try tresor.setLoanMatchExpr(accountId: konto, matchExpr: altSuche) },
+                                          { try tresor.setLoanExtraPayments(accountId: konto, extras: altSonder) },
+                                          { try tresor.setLoanRatePeriods(accountId: konto, periods: altZinsen) }])
         }
+    }
+
+    /// Nimmt die schon geschriebenen Schritte zurück und sagt, ob das ganz gelang.
+    private func nichtGesichert(_ grund: Error, _ zurueck: [() throws -> Void]) -> String {
+        var ganz = true
+        for schritt in zurueck { do { try schritt() } catch { ganz = false } }
+        return "Nicht gesichert: \(beschreibung(grund)) " + (ganz ? "Es gilt weiter der vorherige Stand."
+            : "Der vorherige Stand ließ sich nicht ganz zurückholen. Bitte prüfe die Angaben dieses Kredits.")
     }
 
     /// Eingetragene Sondertilgungen eines Kredits, älteste zuerst.
@@ -1341,7 +1372,7 @@ final class Modell {
     /// Legt einen FinTS-Zugang an und ruft ihn sofort ab.
     func zugangAnlegen(blz: String, url: String, name: String, anmeldename: String,
                        geraet: String, pin: String, speichern: Bool) {
-        guard let tresor else { return }
+        guard !demoGesperrt(), let tresor else { return }
         do {
             let id = try tresor.addFintsConnection(blz: blz, url: url, displayName: name,
                                                    loginName: anmeldename, tanMedium: geraet)
@@ -1359,7 +1390,7 @@ final class Modell {
 
     /// Legt einen Zugang über einen eigenen Konnektor des Kerns an (kein FinTS) und ruft ihn ab.
     func zugangAnlegen(konnektor: ConnectorKind, name: String, anmeldename: String, pin: String, speichern: Bool) {
-        guard let tresor else { return }
+        guard !demoGesperrt(), let tresor else { return }
         do {
             let id = try tresor.addBankConnection(connector: konnektor, displayName: name, loginName: anmeldename)
             if speichern {
@@ -1376,7 +1407,7 @@ final class Modell {
     /// PayPal-Geschäftskonto direkt: Client-ID und Secret gehören zu diesem einen Zugang
     /// (`paypal.<feld>.conn.<id>`), damit mehrere PayPal-Konten nebeneinander gehen.
     func paypalDirektAnlegen(name: String, email: String, clientId: String, secret: String) {
-        guard let tresor else { return }
+        guard !demoGesperrt(), let tresor else { return }
         do {
             let id = try tresor.addBankConnection(connector: .payPal, displayName: name, loginName: email)
             try paypalDatenSetzen(id, clientId: clientId, secret: secret)
@@ -1385,6 +1416,13 @@ final class Modell {
         } catch {
             fehler = beschreibung(error)
         }
+    }
+
+    /// Die Demo hat einen Tresor mit bekanntem Schlüssel: Echte Zugangsdaten dürfen dort nie hinein.
+    private func demoGesperrt() -> Bool {
+        guard Self.istDemo else { return false }
+        fehler = "Die Demo nimmt keine echten Zugänge an."
+        return true
     }
 
     func paypalDatenSetzen(_ id: Int64, clientId: String, secret: String) throws {
@@ -1681,9 +1719,6 @@ final class Modell {
         abruf?.frage = nil
         abruf?.fertig = true
         neuLaden()
-        // Erst die Consorsbank-Dokumente ihrem Konto zuordnen, dann ablegen: sonst landet ein falsch
-        // zugeordneter Auszug im Ordner des falschen Kontos.
-        archivZuordnen()
         auszuegeAblegen()
         if abruf?.glatt == true {
             try? await Task.sleep(for: .seconds(2))
@@ -1726,7 +1761,7 @@ final class Modell {
                     try tresor.cancelFullHistory(connectionId: z.id)
                 }
             } catch {
-                fehler = "Der Wunsch nach allen älteren Umsätzen für „\(z.displayName)“ ließ sich nicht zurücknehmen: \(beschreibung(error)) Beim nächsten Start der App wird er zurückgenommen."
+                fehler = "Der Wunsch nach allen älteren Umsätzen für „\(z.displayName)“ ließ sich nicht zurücknehmen: \(beschreibung(error)) Beim nächsten Start versucht es die App noch einmal."
             }
         }
     }

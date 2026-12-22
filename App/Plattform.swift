@@ -69,7 +69,7 @@ enum Plattform {
         }
         return nil
         #else
-        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("Export", isDirectory: true)
+        let ordner = temporaer("Export")
         try? FileManager.default.removeItem(at: ordner)
         try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
         let url = ordner.appendingPathComponent(name)
@@ -77,7 +77,7 @@ enum Plattform {
             return "Die Datei ließ sich nicht anlegen: \(error.localizedDescription)"
         }
         let szene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
-        guard var oben = szene?.keyWindow?.rootViewController else { return nil }
+        guard var oben = szene?.keyWindow?.rootViewController else { return "Die Datei ließ sich gerade nicht weitergeben. Bitte versuche es noch einmal." }
         while let v = oben.presentedViewController { oben = v }
         let blatt = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         blatt.popoverPresentationController?.sourceView = oben.view
@@ -103,16 +103,22 @@ enum Plattform {
         #endif
     }
 
-    /// Löscht geöffnete Auszüge und Exporte aus dem Ordner für temporäre Dateien (beim Start).
+    /// Eigener Ordner für temporäre Dateien. Auf dem Mac teilen sich alle Programme den Ordner des Systems,
+    /// deshalb liegt alles unter der Kennung dieser App.
+    static func temporaer(_ name: String) -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "GroupBanking", isDirectory: true)
+            .appendingPathComponent(name, isDirectory: true)
+    }
+
+    /// Löscht geöffnete Auszüge und Exporte aus dem eigenen Ordner für temporäre Dateien (beim Start).
     static func temporaereAufraeumen() {
-        for n in ["Auszug", "Export"] {
-            try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appendingPathComponent(n, isDirectory: true))
-        }
+        for n in ["Auszug", "Export"] { try? FileManager.default.removeItem(at: temporaer(n)) }
     }
 
     /// Zeigt ein PDF aus dem Tresor: Mac in Vorschau, iPhone im Teilen-Blatt.
     @MainActor static func pdfZeigen(_ daten: Data, name: String) {
-        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("Auszug", isDirectory: true)
+        let ordner = temporaer("Auszug")
         try? FileManager.default.removeItem(at: ordner)
         try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
         let url = ordner.appendingPathComponent(name)

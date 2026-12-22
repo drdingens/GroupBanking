@@ -86,7 +86,7 @@ Mit den Pfeiltasten gehst Du durch die Konten. Hast Du einen Umsatz gewählt, bl
 
 Wie oft ein Zugang bei „Alle abrufen“ mitläuft, stellst Du in den Einstellungen beim Zugang ein, von „Jedes Mal“ bis „Einmal im Monat“. Einzelne Konten können einen eigenen Abstand haben.
 
-Unter Einstellungen › Abruf kannst Du „Im Hintergrund abrufen“ einschalten. Dann holt GroupBanking die Umsätze von selbst, solange die App läuft, höchstens einmal in der Stunde. Zugänge ohne gespeicherte PIN und Zugänge, die eine Freigabe verlangen, bleiben dabei aus.
+Unter Einstellungen › Abruf kannst Du „Im Hintergrund abrufen“ einschalten. Dann holt GroupBanking die Umsätze von selbst, solange die App läuft, höchstens einmal in der Stunde. Zugänge, die eine PIN oder eine Freigabe verlangen, bleiben dabei aus.
 
 ### Ältere Umsätze
 
@@ -122,7 +122,7 @@ GroupBanking zeigt Kredite, die Deine Bank mitliefert, und Kredite ohne Online-Z
 
 Für einen Kredit ohne Online-Zugang wählst Du beim Hinzufügen „Konto ohne Online-Zugang“ und trägst die Restschuld mit ihrem Stichtag ein, dazu auf Wunsch die Kreditsumme und den Zinssatz. Unter „Rate erkennen an“ steht ein Wort oder eine Nummer aus der Abbuchung, zum Beispiel die Darlehensnummer. GroupBanking findet die Raten dann auf Deinem Girokonto und senkt die Restschuld um die Tilgung.
 
-Frühere Zinssätze und Sondertilgungen trägst Du in den Angaben zum Kredit ein. Die berechneten Werte können vom Auszug Deiner Bank abweichen. Maßgeblich ist der Auszug.
+Frühere Zinssätze trägst Du in den Angaben zum Kredit ein, bei Krediten von der Bank auch Sondertilgungen. Hast Du bei einem Kredit ohne Online-Zugang zusätzlich getilgt, trage die neue Restschuld mit ihrem Stichtag ein. Die berechneten Werte können vom Auszug Deiner Bank abweichen. Maßgeblich ist der Auszug.
 
 ### Kontoauszüge
 
@@ -168,13 +168,13 @@ Der Zugriff geht nur, solange GroupBanking läuft und entsperrt ist. Zugangsdate
 
 ### Mehrere Macs
 
-Mit „Über iCloud abgleichen“ (Einstellungen › Sicherheit) haben Deine Macs dieselben Zugänge, Konten, Gruppen und Umsätze. Jeder Mac legt dafür eine verschlüsselte Kopie in Deiner iCloud ab. Eine Änderung kommt meist nach einigen Minuten an, mit „Jetzt abgleichen“ geht es sofort los.
+Mit „Über iCloud abgleichen“ (Einstellungen › Sicherheit, zuerst eingeschaltet) haben Deine Macs dieselben Zugänge, Konten, Gruppen und Umsätze. Jeder Mac legt dafür eine verschlüsselte Kopie in Deiner iCloud ab. Eine Änderung kommt meist nach einigen Minuten an, mit „Jetzt abgleichen“ geht es sofort los.
 
 ### Wo Deine Daten liegen
 
 Konten, Umsätze und gespeicherte PINs liegen verschlüsselt auf Deinem Mac und, wenn der Abgleich an ist, in Deiner iCloud. Ein Konto bei uns gibt es nicht. GroupBanking spricht direkt mit Deinen Banken und den Diensten, die Du einrichtest.
 
-Für Logos fragt die App bei DuckDuckGo nach der Website eines Händlers und im App Store von Apple nach dem Namen der Bank. Beträge und Kontonummern gehen dabei nicht mit. Abschalten kannst Du die Logos unter Einstellungen › Darstellung.
+Für Logos fragt die App bei DuckDuckGo nach der Website eines Händlers oder einer Bank und im App Store von Apple nach dem Namen der Bank. Suchst Du ein Symbol selbst, geht Dein Suchbegriff an Apple. Beträge und Kontonummern gehen nie mit. Abschalten kannst Du die Logos unter Einstellungen › Darstellung.
 
 ### Dank und Lizenz
 

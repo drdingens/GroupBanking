@@ -339,7 +339,7 @@ struct KreditAendernBlatt: View {
         }
         .macBreite(500)
         .onChange(of: e) { meldung = nil }
-        .onChange(of: zinsen.map(\.zins)) { meldung = nil }
+        .onChange(of: zinsen.map { "\($0.zins)|\(Eingabe.iso($0.bis))" }) { meldung = nil }
         .onAppear {
             let p = m.kreditZinssaetze(konto.id)
             zinsenFehlen = p == nil
@@ -375,7 +375,7 @@ struct RatenAbschnitt: View {
             if aufteilen, h.computedMonths > 0, h.interestCents != nil {
                 let monate = h.computedMonths == 1 ? "einem Monat" : "\(h.computedMonths) Monaten"
                 Text("Zinsen in \(monate) aus Restschuld und Zinssatz berechnet, sonst aus dem Buchungstext der Bank."
-                     + (h.extraPrincipalCents != nil ? " Was ohne Rate getilgt wurde, ist darin nicht berücksichtigt; trägst Du es unter „Kreditangaben“ als Sondertilgung ein, stimmen die Zinsen genauer." : ""))
+                     + (h.extraPrincipalCents != nil && m.istBankKredit(konto) ? " Was ohne Rate getilgt wurde, ist darin nicht berücksichtigt; trägst Du es unter „Kreditangaben“ als Sondertilgung ein, stimmen die Zinsen genauer." : ""))
                     .font(.caption).foregroundStyle(.secondary)
             }
             if !h.assumedMonths.isEmpty {
@@ -581,7 +581,9 @@ struct BankKreditAngaben: View {
             }
             .formStyle(.grouped)
             HStack {
-                if let meldung {
+                if unvollstaendig {
+                    Text("Die gespeicherten Angaben ließen sich nicht vollständig lesen.").font(.caption).foregroundStyle(.orange)
+                } else if let meldung {
                     Text(meldung).font(.caption).foregroundStyle(.orange)
                 }
                 Spacer()
@@ -608,14 +610,13 @@ struct BankKreditAngaben: View {
         .onAppear {
             if let o = konto.initialBalanceCents, o != 0 { original = Eingabe.text(abs(o)) }
             guard let s = m.kreditRatenSuche(konto.id), let e = m.kreditSondertilgungen(konto.id),
-                  let p = m.kreditZinssaetze(konto.id) else {
+                  let p = m.kreditZinssaetze(konto.id), let c = m.kreditBedingungen(konto.id) else {
                 unvollstaendig = true
                 return
             }
             suche = s
             sonder = e.map { SonderZeile(tag: Eingabe.datum($0.date) ?? Date(), betrag: Eingabe.text($0.amountCents)) }
             zinsen = p.map(ZinsZeile.init)
-            guard let c = m.kreditBedingungen(konto.id) else { return }
             if let z = c.interestRatePpm { zins = Eingabe.prozent(z) }
             if let p = c.paymentCents { rate = Eingabe.text(p) }
             if let t = c.repaymentRatePpm { tilgung = Eingabe.prozent(t) }

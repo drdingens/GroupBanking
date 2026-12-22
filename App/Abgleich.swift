@@ -60,7 +60,8 @@ final class Abgleich {
     }
 
     func lauf() async {
-        guard an, !laeuft, let m = modell, let tresor = m.tresor, m.abruf == nil, !m.stillLaeuft else { return }
+        // Die Demo gleicht nie ab.
+        guard !Modell.istDemo, an, !laeuft, let m = modell, let tresor = m.tresor, m.abruf == nil, !m.stillLaeuft else { return }
         laeuft = true
         defer { laeuft = false }
         let schreiben = m.lokalGeaendert
