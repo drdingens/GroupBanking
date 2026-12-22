@@ -16,6 +16,8 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: L64T6H9959
+    # Der Kern wird für den Mac nur für Apple-Chips gebaut
+    "ARCHS[sdk=macosx*]": arm64
 packages:
   GiroCrabCorePackage:
     path: vendor/GiroCrab/generated/GiroCrabCorePackage
