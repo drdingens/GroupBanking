@@ -3,7 +3,7 @@
 <h1 align="center">GroupBanking</h1>
 
 <p align="center"><strong>Deine Konten, nach Gruppen geordnet.</strong><br>
-Banking für den Mac: Girokonten, Karten, PayPal, Stripe und Kredite in einem Fenster, sortiert, wie Du es brauchst.</p>
+Banking für den Mac: Girokonten, Karten, PayPal, Stripe, SumUp und Kredite in einem Fenster, sortiert, wie Du es brauchst.</p>
 
 <p align="center"><a href="Doku/HANDBUCH.md">Handbuch</a> · <a href="https://bodhranlabs.com">bodhránlabs</a> · <a href="#english">English</a></p>
 
@@ -16,12 +16,24 @@ Banking für den Mac: Girokonten, Karten, PayPal, Stripe und Kredite in einem Fe
 - **Gruppen statt Gesamtsumme.** Alltag, Sparen, Geschäft: Jede Gruppe zeigt, was dort da ist.
 - **Neues auf einen Blick.** Alle ungelesenen Umsätze in einer Liste, mit dem Logo der Bank.
 - **Überweisen ohne Abtippen.** Rechnung oder QR-Code ins Fenster ziehen, prüfen, bei Deiner Bank freigeben.
-- **Zahlungen mit Gebühr.** Stripe, SumUp und PayPal-Geschäftskonten zeigen Betrag und Gebühr in einer Zeile.
 - **Kredite im Blick.** Restschuld, Tilgung und Zinsen, auch ohne Online-Zugang.
 - **Kontoauszüge abgelegt.** Bietet Deine Bank sie zum Abruf an, landen sie als PDF im Ordner Deiner Wahl.
 - **Überweisung per Link.** Ein Link aus Deinem eigenen Werkzeug füllt die Überweisung aus. Senden kannst nur Du.
 - **KI-Zugriff, wenn Du willst.** Ein Assistent wie Claude liest nur Konten, die Du freigibst. Ab Werk ist das aus.
 - **Deine Daten bleiben bei Dir.** Verschlüsselt auf Deinem Mac, Abgleich über Deine iCloud. Kein Konto bei uns, keine Werbung.
+
+## Stripe und SumUp, neben Deinen Bankkonten
+
+Du nimmst Geld über Stripe oder SumUp ein? GroupBanking zeigt beide wie ein Konto: Guthaben, Zahlungen, Gebühren,
+Erstattungen und Auszahlungen. PayPal-Geschäftskonten gehen genauso.
+
+- **Was wirklich ankommt.** Jede Zeile zeigt den Betrag nach Abzug der Gebühr, dahinter die Zahlung und die Gebühr.
+- **Auszahlungen im Blick.** Du siehst, was schon auf Dein Bankkonto unterwegs ist und was noch bei Stripe oder SumUp liegt.
+- **Es wird nur gelesen.** GroupBanking ruft dort nur Umsätze ab. Bei Stripe genügt ein Schlüssel nur mit Leserechten.
+
+<img src="Doku/Bilder/mac_stripe.png" alt="Umsätze bei Stripe, in jeder Zeile der Betrag nach Abzug der Gebühr">
+
+## Mehr Bilder
 
 <table>
 <tr>
@@ -29,8 +41,8 @@ Banking für den Mac: Girokonten, Karten, PayPal, Stripe und Kredite in einem Fe
 <td width="50%"><img src="Doku/Bilder/mac_ueberweisung.png" alt="Ausgefülltes Überweisungsformular"></td>
 </tr>
 <tr>
-<td><img src="Doku/Bilder/mac_stripe.png" alt="Umsätze bei Stripe mit Betrag und Gebühr"></td>
 <td><img src="Doku/Bilder/mac_kredit.png" alt="Kredit mit Restschuld, Tilgung und Zinsen"></td>
+<td><img src="Doku/Bilder/mac_einstellungen.png" alt="Einstellungen, Seite Gruppierung"></td>
 </tr>
 </table>
 
