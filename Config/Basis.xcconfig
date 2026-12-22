@@ -1,0 +1,4 @@
+// Gemeinsame Einstellungen. Die FinTS-Produktnummer steht in Config/Geheim.xcconfig (nicht im Repo):
+// FINTS_PRODUKTNUMMER = <eigene Nummer>
+FINTS_PRODUKTNUMMER =
+#include? "Geheim.xcconfig"

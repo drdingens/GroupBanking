@@ -1,0 +1,10 @@
+build/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.env
+.venv/
+__pycache__/
+.build/
+Config/Geheim.xcconfig
+*.xcodeproj/

@@ -1,0 +1,4 @@
+[submodule "vendor/GiroCrab"]
+	path = vendor/GiroCrab
+	url = https://github.com/drdingens/GiroCrab.git
+	branch = groupbanking

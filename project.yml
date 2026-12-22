@@ -1,0 +1,111 @@
+name: GroupBanking
+options:
+  bundleIdPrefix: com.bodhranlabs
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "26.0"
+  developmentLanguage: de
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Basis.xcconfig
+  Release: Config/Basis.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: L64T6H9959
+packages:
+  GiroCrabCorePackage:
+    path: vendor/GiroCrab/generated/GiroCrabCorePackage
+targets:
+  GroupBanking:
+    type: application
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - path: App
+        excludes: [InfoDemo.plist]
+      # Lizenztexte für Einstellungen › Über
+      - path: vendor/GiroCrab/LICENSE
+        buildPhase: resources
+      - path: vendor/GiroCrab/THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bodhranlabs.groupbanking
+        ENABLE_HARDENED_RUNTIME: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: App/GroupBanking.entitlements
+        # Name unter dem Symbol: auf dem iPhone kurz (20.12.2026), am Mac unverändert
+        GB_ANZEIGENAME: GroupBanking
+        "GB_ANZEIGENAME[sdk=iphoneos*]": GroupBank
+        "GB_ANZEIGENAME[sdk=iphonesimulator*]": GroupBank
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: $(GB_ANZEIGENAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        LSApplicationCategoryType: public.app-category.finance
+        GBFinTSProduktnummer: $(FINTS_PRODUKTNUMMER)
+        NSFaceIDUsageDescription: GroupBanking entsperrt die App mit Face ID.
+        NSCameraUsageDescription: GroupBanking liest mit der Kamera QR-Codes für Überweisungen.
+        UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.bodhranlabs.groupbanking.abruf]
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.bodhranlabs.groupbanking
+            CFBundleURLSchemes: [groupbanking]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    dependencies:
+      - package: GiroCrabCorePackage
+        product: GiroCrabCore
+  GroupBankingDemo:
+    type: application
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - path: App
+        excludes: [Info.plist, GroupBanking.entitlements]
+      # Lizenztexte für Einstellungen › Über
+      - path: vendor/GiroCrab/LICENSE
+        buildPhase: resources
+      - path: vendor/GiroCrab/THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bodhranlabs.groupbanking.demo
+        PRODUCT_NAME: GroupBanking Demo
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DEMO
+        ENABLE_HARDENED_RUNTIME: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GB_ANZEIGENAME: GroupBanking
+        "GB_ANZEIGENAME[sdk=iphoneos*]": GroupBank
+        "GB_ANZEIGENAME[sdk=iphonesimulator*]": GroupBank
+    info:
+      path: App/InfoDemo.plist
+      properties:
+        CFBundleDisplayName: $(GB_ANZEIGENAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        LSApplicationCategoryType: public.app-category.finance
+        NSFaceIDUsageDescription: GroupBanking entsperrt die App mit Face ID.
+        NSCameraUsageDescription: GroupBanking liest mit der Kamera QR-Codes für Überweisungen.
+        UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.bodhranlabs.groupbanking.abruf]
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    dependencies:
+      - package: GiroCrabCorePackage
+        product: GiroCrabCore
