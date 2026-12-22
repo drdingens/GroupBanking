@@ -5,6 +5,7 @@ import SwiftUI
 struct UeberEinstellungen: View {
     static let quellcode = URL(string: "https://github.com/drdingens/GroupBanking")!
     static let girocrab = URL(string: "https://github.com/GiroCrab/GiroCrab")!
+    static let webseite = URL(string: "https://bodhranlabs.com")!
 
     @State private var text: Lizenztext?
 
@@ -87,3 +88,38 @@ private struct LizenzBlatt: View {
         .onAppear { zeilen = inhalt.zeilen }
     }
 }
+
+#if os(macOS)
+import AppKit
+
+/// Menü GroupBanking › Über GroupBanking: das Standardfenster des Mac mit Dank, Lizenz und Links.
+/// Die Zeile mit dem Copyright kommt aus der Info.plist.
+enum UeberFenster {
+    @MainActor static func zeigen() {
+        NSApp.activate()
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: text])
+    }
+
+    private static var text: NSAttributedString {
+        let absatz = NSMutableParagraphStyle()
+        absatz.alignment = .center
+        let art: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.labelColor, .paragraphStyle: absatz,
+        ]
+        let t = NSMutableAttributedString(string: """
+            GroupBanking baut auf GiroCrab auf. Vielen Dank an Dr. Prinz und alle Mitwirkenden!
+
+            Freie Software unter der GPL-3.0, ohne Gewährleistung.
+
+            """, attributes: art)
+        let links = [("Quellcode", UeberEinstellungen.quellcode), ("GiroCrab", UeberEinstellungen.girocrab),
+                     ("bodhranlabs.com", UeberEinstellungen.webseite)]
+        for (i, (name, ziel)) in links.enumerated() {
+            if i > 0 { t.append(NSAttributedString(string: " · ", attributes: art)) }
+            t.append(NSAttributedString(string: name, attributes: art.merging([.link: ziel]) { $1 }))
+        }
+        return t
+    }
+}
+#endif

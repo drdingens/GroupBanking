@@ -12,7 +12,7 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1"
+    MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: L64T6H9959
@@ -50,6 +50,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
+        NSHumanReadableCopyright: © 2026 Dr. Rolf Wagels (bodhránlabs) und die Mitwirkenden von GiroCrab
         LSApplicationCategoryType: public.app-category.finance
         GBFinTSProduktnummer: $(FINTS_PRODUKTNUMMER)
         NSFaceIDUsageDescription: GroupBanking entsperrt die App mit Face ID.
@@ -99,6 +100,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
+        NSHumanReadableCopyright: © 2026 Dr. Rolf Wagels (bodhránlabs) und die Mitwirkenden von GiroCrab
         LSApplicationCategoryType: public.app-category.finance
         NSFaceIDUsageDescription: GroupBanking entsperrt die App mit Face ID.
         NSCameraUsageDescription: GroupBanking liest mit der Kamera QR-Codes für Überweisungen.

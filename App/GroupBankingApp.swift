@@ -70,6 +70,11 @@ struct GroupBankingApp: App {
         }
         #endif
         .commands {
+            #if os(macOS)
+            CommandGroup(replacing: .appInfo) {
+                Button("Über GroupBanking") { UeberFenster.zeigen() }
+            }
+            #endif
             CommandGroup(after: .newItem) {
                 Button("Alle abrufen") { modell.alleAbrufen() }
                     .keyboardShortcut("r")

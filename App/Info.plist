@@ -45,6 +45,8 @@
 	<string>GroupBanking liest mit der Kamera QR-Codes für Überweisungen.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>GroupBanking entsperrt die App mit Face ID.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Dr. Rolf Wagels (bodhránlabs) und die Mitwirkenden von GiroCrab</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
