@@ -3,24 +3,34 @@
 <h1 align="center">GroupBanking</h1>
 
 <p align="center"><strong>Deine Konten, nach Gruppen geordnet.</strong><br>
-Banking für den Mac: Girokonten, Karten, PayPal, Stripe, SumUp und Kredite in einem Fenster, sortiert, wie Du es brauchst.</p>
+Banking für den Mac: Privat und Geschäft sauber getrennt, von Girokonto und Karte bis PayPal, Stripe und SumUp.</p>
 
-<p align="center"><a href="Doku/HANDBUCH.md">Handbuch</a> · <a href="https://bodhranlabs.com">bodhránlabs</a> · <a href="#english">English</a></p>
+<p align="center"><a href="Doku/HANDBUCH.md">Handbuch</a> · <a href="Doku/BANKEN.md">Unterstützte Banken</a> · <a href="https://bodhranlabs.com">bodhránlabs</a> · <a href="#english">English</a></p>
 
 <img src="Doku/Bilder/mac_konto.png" alt="Links die Konten in Gruppen mit ihrer Summe, rechts die Umsätze eines Kontos">
 
 <p align="center"><sub>Alle Bilder zeigen erfundene Konten.</sub></p>
 
-## Was die App kann
+## Privat und Geschäft, sauber getrennt
 
-- **Gruppen statt Gesamtsumme.** Alltag, Sparen, Geschäft: Jede Gruppe zeigt, was dort da ist.
-- **Neues auf einen Blick.** Alle ungelesenen Umsätze in einer Liste, mit dem Logo der Bank.
-- **Überweisen ohne Abtippen.** Rechnung oder QR-Code ins Fenster ziehen, prüfen, bei Deiner Bank freigeben.
-- **Kredite im Blick.** Restschuld, Tilgung und Zinsen, auch ohne Online-Zugang.
-- **Kontoauszüge abgelegt.** Bietet Deine Bank sie zum Abruf an, landen sie als PDF im Ordner Deiner Wahl.
-- **Überweisung per Link.** Ein Link aus Deinem eigenen Werkzeug füllt die Überweisung aus. Senden kannst nur Du.
-- **KI-Zugriff, wenn Du willst.** Ein Assistent wie Claude liest nur Konten, die Du freigibst. Ab Werk ist das aus.
-- **Deine Daten bleiben bei Dir.** Verschlüsselt auf Deinem Mac, Abgleich über Deine iCloud. Kein Konto bei uns, keine Werbung.
+Du legst Obergruppen an, etwa „Privat“ und „Geschäftlich“, und darunter Gruppen wie Alltag, Sparen oder Dein Laden. Jede
+zeigt ihre eigene Summe. Eine Summe über alles gibt es nicht, so vermischt sich nichts. Alle ungelesenen Umsätze stehen
+in einer Liste, mit dem Logo der Bank.
+
+<img src="Doku/Bilder/mac_ungelesen.png" alt="Ungelesene Umsätze aus allen Konten mit dem Logo der Bank">
+
+## Überweisen, wie es gerade passt
+
+Abtippen musst Du fast nie. Gesendet wird erst, wenn Du die Angaben geprüft und bei Deiner Bank freigegeben hast.
+
+- **Per Scan.** Rechnung als PDF oder Bild ins Fenster ziehen. Die Angaben werden auf Deinem Mac ausgelesen.
+- **Per Code.** Den QR-Code (GiroCode) einer Rechnung einlesen.
+- **Per Link.** Ein Link aus Deinem Shop oder Rechnungsprogramm öffnet die ausgefüllte Überweisung.
+- **Per KI.** Ein Assistent wie Claude bereitet die Überweisung vor. Ab Werk ist das aus.
+- **Zurück mit einem Klick.** Aus einem Eingang mit IBAN wird eine Zurücküberweisung.
+- **Sofort oder später.** Als Echtzeitüberweisung oder zu einem festen Termin.
+
+<img src="Doku/Bilder/mac_ueberweisung.png" alt="Ausgefülltes Überweisungsformular">
 
 ## Stripe und SumUp, neben Deinen Bankkonten
 
@@ -29,22 +39,30 @@ Erstattungen und Auszahlungen. PayPal-Geschäftskonten gehen genauso.
 
 - **Was wirklich ankommt.** Jede Zeile zeigt den Betrag nach Abzug der Gebühr, dahinter die Zahlung und die Gebühr.
 - **Auszahlungen im Blick.** Du siehst, was schon auf Dein Bankkonto unterwegs ist und was noch bei Stripe oder SumUp liegt.
-- **Es wird nur gelesen.** GroupBanking ruft dort nur Umsätze ab. Bei Stripe genügt ein Schlüssel nur mit Leserechten.
+- **Direkt angebunden.** Mit Deinem eigenen Schlüssel, ohne Umweg über einen weiteren Dienst.
 
 <img src="Doku/Bilder/mac_stripe.png" alt="Umsätze bei Stripe, in jeder Zeile der Betrag nach Abzug der Gebühr">
 
-## Mehr Bilder
+## Kredite, Auszüge und alte Umsätze
 
-<table>
-<tr>
-<td width="50%"><img src="Doku/Bilder/mac_ungelesen.png" alt="Ungelesene Umsätze aus allen Konten"></td>
-<td width="50%"><img src="Doku/Bilder/mac_ueberweisung.png" alt="Ausgefülltes Überweisungsformular"></td>
-</tr>
-<tr>
-<td><img src="Doku/Bilder/mac_kredit.png" alt="Kredit mit Restschuld, Tilgung und Zinsen"></td>
-<td><img src="Doku/Bilder/mac_einstellungen.png" alt="Einstellungen, Seite Gruppierung"></td>
-</tr>
-</table>
+- **Kredite im Blick.** Restschuld, Tilgung und Zinsen, auch ohne Online-Zugang.
+- **Kontoauszüge abgelegt.** Bietet Deine Bank sie zum Abruf an, landen sie als PDF im Ordner Deiner Wahl.
+- **Alte Umsätze mitnehmen.** Import aus anderen Banking-Programmen (CSV) sowie CAMT und MT940, ohne doppelte Buchungen.
+- **Alles wieder heraus.** Export als CSV-Datei für ein Konto, eine Gruppe oder eine Suche.
+
+<img src="Doku/Bilder/mac_kredit.png" alt="Kredit mit Restschuld, Tilgung und Zinsen">
+
+## Unterstützte Banken
+
+Bei uns im Einsatz: Postbank, comdirect, Consorsbank, apoBank, DKB, Miles & More, GenialCard, PayPal, Stripe, SumUp und
+Bitpanda. Sparkassen, Volksbanken und viele weitere Banken in Deutschland sollten über FinTS gehen.
+[Zur Liste](Doku/BANKEN.md)
+
+## Deine Daten bleiben bei Dir
+
+- Verschlüsselt auf Deinem Mac, Abgleich über Deine iCloud.
+- Kein Konto bei uns, keine Werbung.
+- Ein KI-Assistent sieht nur Konten, die Du freigibst. Ab Werk ist der Zugriff aus.
 
 ## Danke, GiroCrab
 
@@ -101,7 +119,7 @@ GroupBanking ist unabhängig von diesen Anbietern.
 
 ## English
 
-GroupBanking is a banking app for the Mac that sorts your accounts into groups. It connects directly to banks in Germany
+GroupBanking is a banking app for the Mac that keeps private and business accounts apart. It connects directly to banks in Germany
 (FinTS) and to PayPal, Stripe, SumUp and Bitpanda. The app and its manual are in German.
 
 It is built on [GiroCrab](https://github.com/GiroCrab/GiroCrab). Without the work of Dr. Prinz and all contributors, this

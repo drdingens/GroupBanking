@@ -20,6 +20,8 @@ Die App sperrt sich, wenn Du den Bildschirm sperrst oder der Mac in den Ruhezust
 2. Trage Anmeldename und PIN ein, wie im Online-Banking. Mit „PIN im Tresor speichern“ fragt die App später nicht mehr danach.
 3. Klicke auf „Hinzufügen und abrufen“. Beim ersten Abruf wählst Du, welche Konten Du übernehmen möchtest.
 
+Welche Banken gehen, steht in der [Liste der Banken](https://bodhranlabs.com/de/groupbanking/banken/).
+
 Die Bank kann beim ersten Abruf eine TAN oder eine Freigabe in ihrer App verlangen. Hast Du mehrere Freigabe-Geräte, fragt GroupBanking, welches es sein soll. Der erste Abruf holt die Umsätze der letzten 90 Tage.
 
 | Bank | Was zu beachten ist |
@@ -47,7 +49,7 @@ Zahlungen bei Stripe und SumUp stehen mit dem Betrag da, der bei Dir ankommt. Da
 
 ### Konten in Gruppen ordnen
 
-Links stehen Deine Konten in Gruppen. Jede Gruppe zeigt ihre Summe. Eine Summe über alles gibt es nicht, denn das Geld auf dem Sparkonto ist zum Beispiel nicht für den Alltag da.
+Links stehen Deine Konten in Gruppen. Mit Obergruppen trennst Du zum Beispiel „Privat“ und „Geschäftlich“. Jede Gruppe und jede Obergruppe zeigt ihre eigene Summe. Eine Summe über alles gibt es nicht, so vermischen sich privates und geschäftliches Geld nicht.
 
 <img src="Bilder/mac_konto.png" width="1000" alt="Kontenliste mit Gruppen links, rechts die Umsätze eines Kontos">
 
@@ -107,6 +109,8 @@ Passt der Name des Empfängers nicht zur IBAN, zeigt GroupBanking die Rückmeldu
 | Die Bank hat die Überweisung angenommen. | Erledigt. |
 | Echtzeitüberweisung nicht möglich | Es wurde nichts ausgeführt. Du kannst den Auftrag als normale Überweisung senden. |
 | Unklar, ob die Überweisung ausgeführt wurde. | Sieh erst auf dem Konto nach, bevor Du noch einmal überweist. GroupBanking sendet nichts von selbst erneut. |
+
+Eine Überweisung kann auch aus einem Link oder von einem KI-Assistenten kommen, siehe „Überweisung per Link“ und „KI-Zugriff“. Das Formular ist dann schon ausgefüllt. Prüfen und freigeben musst Du immer selbst.
 
 Geld zurückschicken: Rechtsklick auf einen Eingang, dann „Zurücküberweisung“. Das Formular ist dann schon ausgefüllt.
 

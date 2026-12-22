@@ -27,7 +27,7 @@ enum Demo {
     static let gruppenOhneOber = ["Kredit"]
 
     static let konten: [Konto] = [
-        Konto(name: "Gemeinschaftskonto", art: .checking, ende: 4_826_37, gruppe: "Alltag", symbol: "Sparkasse"),
+        Konto(name: "Gemeinschaftskonto", art: .checking, ende: 4_826_37, gruppe: "Alltag", symbol: "comdirect"),
         Konto(name: "Girokonto Max", art: .checking, ende: 2_139_84, gruppe: "Alltag", symbol: "DKB"),
         Konto(name: "Kreditkarte", art: .creditCard, ende: -186_40, gruppe: "Alltag", symbol: "DKB"),
         Konto(name: "PayPal privat", art: .paymentService, ende: 64_90, gruppe: "Alltag", symbol: "PayPal"),
@@ -135,7 +135,7 @@ enum Demo {
             for v in monatlich(28) { l.append(b(v, 4_312_80, "Weber & Partner Ingenieure GmbH", "Gehalt Erika Muster")) }
             for v in monatlich(10) { l.append(b(v, 510_00, "Familienkasse", "Kindergeld")) }
             for v in monatlich(30, monate: 12) {
-                l.append(b(v, -1_150_00, "Sparkasse", "Darl.-Leistung \(darlehen) Tilgung und Zinsen"))
+                l.append(b(v, -1_150_00, "ING", "Darl.-Leistung \(darlehen) Tilgung und Zinsen"))
             }
             for v in monatlich(2) { l.append(b(v, -138_00, "Stadtwerke Musterstadt", "Abschlag Strom und Gas")) }
             for v in monatlich(5) { l.append(b(v, -49_95, "Telekom Deutschland GmbH", "Festnetz und Internet")) }
@@ -233,7 +233,7 @@ enum Demo {
                 }
             }
             if let haus = m.alleKonten.first(where: { $0.name == "Haus" }),
-               let t = await Kern.logos.appSymbole(suche: "Sparkasse").first(where: \.finanzen) {
+               let t = await Kern.logos.appSymbole(suche: "ING Banking").first(where: \.finanzen) {
                 await Kern.logos.appSymbolUebernehmen(t, konto: haus.id)
             }
         }
